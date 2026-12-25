@@ -1,1 +1,2 @@
 # gacha-game
+1
