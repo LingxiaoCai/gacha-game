@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211b38"><title>梦幻抽卡屋</title>
+<style>
+:root{color-scheme:dark;--bg:#171426;--panel:#242039;--line:#40385b;--text:#f7f3ff;--muted:#b9b0ce;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#34264f,#171426 60%);color:var(--text);font:16px system-ui,-apple-system,"PingFang SC",sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 15px 50px}.hero{text-align:center;padding:27px 14px 23px;border:1px solid #66518e;border-radius:23px;background:linear-gradient(135deg,#49356d,#211b38);box-shadow:0 15px 45px #0004}
+h1{font-size:27px;margin:8px 0}.sub,.muted{color:var(--muted);font-size:13px}.stats{display:flex;justify-content:center;gap:10px;margin-top:17px;flex-wrap:wrap}.chip{background:#ffffff18;border:1px solid #ffffff25;border-radius:99px;padding:7px 13px;font-size:13px}
+.panel{background:#242039dd;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:15px}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}h2{font-size:17px;margin:0}
+button{font:inherit;border:0;border-radius:11px;padding:12px 15px;font-weight:650;cursor:pointer}.primary{background:linear-gradient(135deg,#a78bfa,#8063d8);color:white}.secondary{background:#332c4b;color:var(--text);border:1px solid #51466f}.actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gacha{min-height:155px;border:1px solid #b8a3ef;border-radius:15px;padding:14px;background:linear-gradient(145deg,#6550a0,#292345);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;box-shadow:0 6px 18px #0003;animation:pop .25s ease}.gacha b{overflow-wrap:anywhere}.gacha small{color:#e2d9ff;overflow-wrap:anywhere}.symbol{font-size:27px}.rarity{font-size:11px;letter-spacing:2px;color:#e9dcff}
+@keyframes pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}input,textarea,select{width:100%;background:#191629;color:var(--text);border:1px solid #51466f;border-radius:9px;padding:10px;font:inherit}select{appearance:auto}input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+.editor-item{background:#1d1930;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;display:grid;gap:9px}.fieldrow{display:grid;grid-template-columns:1fr 125px;gap:8px}.smallbtn{padding:7px 10px;font-size:12px}.historyrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.historyrow:last-child{border:0}
+@media(min-width:600px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.gacha{min-height:175px}}button:active{transform:scale(.98)}
+.tier-H{background:linear-gradient(145deg,#513873,#171426);border:2px solid #f5d58b;box-shadow:0 0 24px #d9ad5366}.tier-3{background:linear-gradient(145deg,#245da5,#172b50);border-color:#60a5fa;box-shadow:0 0 20px #3b82f644}.tier-3 .rarity,.tier-3 .symbol,.history-tier-3{color:#93c5fd}.tier-4{background:linear-gradient(145deg,#7041a6,#32204f);border-color:#c084fc;box-shadow:0 0 20px #a855f744}.tier-4 .rarity,.tier-4 .symbol,.history-tier-4{color:#d8b4fe}[hidden]{display:none!important}.navline{display:flex;justify-content:flex-end;margin-bottom:10px}.navline button{font-size:13px}.edit-title{margin-bottom:12px}.edit-actions{display:flex;gap:8px;flex-wrap:wrap}</style>
+</head>
+<body><main><div id="playPage"><div class="navline"><button class="secondary smallbtn" id="openEditor">⚙ 卡池设置</button></div>
+<header class="hero"><div class="sub" style="letter-spacing:3px">YOUR OWN GACHA WORLD</div><h1>✦ 梦幻抽卡屋 ✦</h1><div class="sub">把喜欢的文字放进卡池，抽出属于你的惊喜</div><div class="stats"><span class="chip">卡池 <b id="poolCount">5</b> 张</span><span class="chip">累计抽卡 <b id="total">0</b> 次</span><span class="chip">三档累计 <b id="tier3Total">0</b> 次</span></div></header>
+<section class="panel"><div class="head"><h2>🎴 抽卡区域</h2><span class="muted" id="mode">随机抽取</span></div><div class="cards" id="results"><div class="gacha" style="grid-column:1/-1"><div class="symbol">✦</div><b>准备好了吗？</b><small>点击下方按钮开启抽卡</small></div></div><div class="actions"><button class="primary" id="one">✨ 抽卡</button></div><div class="head" style="margin:14px 0 0"><label><input type="checkbox" id="unique">不重复抽取</label><button class="secondary smallbtn" id="reset">重置抽卡次数</button></div><p class="muted" id="notice" style="text-align:center;margin:12px 0 0">初始开放一档、二档；第11抽开放三档，累计抽中三档5次开放四档。</p></section>
+<section class="panel"><div class="head"><h2>📜 抽卡记录</h2><button class="secondary smallbtn" id="clear">清空记录</button></div><div id="history" class="muted">还没有抽卡记录。</div></section>
+<footer class="muted" style="text-align:center;padding:20px 0">共享卡池保存在云端；抽卡进度保存在当前设备。</footer>
+</div><div id="editPage" hidden><div class="head edit-title"><h1>卡池设置</h1><button class="secondary smallbtn" id="backPlay">返回抽卡</button></div><section class="panel"><div class="head"><h2>🛠 自定义卡池</h2><button class="secondary smallbtn" id="restore">恢复示例</button></div><p class="muted">编辑名称、描述和所属档位；可选择一至四档或隐藏档，并指定触发隐藏卡的普通卡片。</p><button class="secondary" id="importLocal">导入此设备旧卡池</button><div id="editor"></div><div class="actions"><button class="secondary" id="add">＋ 添加卡片</button><button class="primary" id="save">保存卡池设置</button></div><p class="muted" id="saveMsg" style="text-align:center"></p></section>
+<div class="actions"><button class="primary" id="saveBack">保存并返回抽卡</button></div></div></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const defaults=[
+{name:'一档 · 平凡日常',desc:'平凡也是一种幸福。',rarity:'1'},
+{name:'二档 · 森林旅人',desc:'一场奇妙的冒险开始了。',rarity:'2',trigger:true},
+{name:'三档 · 月下精灵',desc:'月光会指引你的方向。',rarity:'3'},
+{name:'四档 · 星辰之愿',desc:'你是今晚最幸运的人！',rarity:'4'},
+{name:'隐藏 · 秘密之门',desc:'你发现了隐藏的惊喜！',rarity:'H'}
+];
+const rarityNames={'1':'一档','2':'二档','3':'三档','4':'四档','H':'隐藏档'};
+const oldRarityMap={N:'1',R:'2',SR:'3',SSR:'4',UR:'4'};
+let cards=[],total=loadNumber('gachaTotal'),tier3Total=loadNumber('gachaTier3Total'),history=loadHistory(),pending=!!loadNumber('gachaHiddenPending'),remaining=[];
+function loadNumber(key){try{return Math.max(0,Number(localStorage.getItem(key))||0)}catch{return 0}}
+function loadHistory(){try{const x=JSON.parse(localStorage.getItem('gachaHistory'));return Array.isArray(x)?x:[]}catch{return []}}
+function saveProgress(){try{localStorage.setItem('gachaHiddenPending',pending?'1':'0');localStorage.setItem('gachaTotal',String(total));localStorage.setItem('gachaTier3Total',String(tier3Total));localStorage.setItem('gachaHistory',JSON.stringify(history.slice(0,100)))}catch{}}
+function loadCards(){
+  try{
+    const x=JSON.parse(localStorage.getItem('gachaCards'));
+    if(Array.isArray(x)&&x.length)return x.map(c=>({...c,rarity:rarityNames[String(c.rarity)]?String(c.rarity):(oldRarityMap[String(c.rarity).toUpperCase()]||'1')}));
+  }catch{}
+  return defaults.map(c=>({...c}));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'" :'&#39;'}[c]))}
+function weights(){return total<5?{'1':50,'2':50}:total<10?{'1':20,'2':80}:tier3Total<5?{'1':10,'2':40,'3':50}:{'2':15,'3':35,'4':50};}
+function unlockedTier(){return total<10?2:tier3Total<5?3:4;}
+function probabilityText(){return pending?'下一抽：隐藏档 100%':'当前基础概率：'+Object.entries(weights()).map(([t,w])=>rarityNames[t]+' '+w+'%').join(' · ');}
+function editor(){
+  $('editor').innerHTML=cards.map((c,i)=>`<div class="editor-item"><div class="head" style="margin:0"><b>卡片 ${i+1}</b><button class="secondary smallbtn" data-del="${i}">删除</button></div><input data-i="${i}" data-k="name" aria-label="卡片名称" placeholder="卡片名称" value="${esc(c.name)}"><textarea rows="2" data-i="${i}" data-k="desc" aria-label="卡片描述" placeholder="卡片描述">${esc(c.desc)}</textarea><div class="fieldrow"><label for="rarity-${i}">所属档位</label><select id="rarity-${i}" data-i="${i}" data-k="rarity" aria-label="所属档位"><option value="1" ${String(c.rarity)==='1'?'selected':''}>一档</option><option value="2" ${String(c.rarity)==='2'?'selected':''}>二档</option><option value="3" ${String(c.rarity)==='3'?'selected':''}>三档</option><option value="4" ${String(c.rarity)==='4'?'selected':''}>四档</option><option value="H" ${c.rarity==='H'?'selected':''}>隐藏档</option></select></div><label><input type="checkbox" data-i="${i}" data-k="trigger" ${c.trigger?'checked':''}>触发隐藏卡（普通档位有效）</label></div>`).join('');
+  $('poolCount').textContent=cards.length;
+}
+$('editor').addEventListener('input',e=>{let i=e.target.dataset.i,k=e.target.dataset.k;if(i!==undefined)cards[+i][k]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+$('editor').addEventListener('change',e=>{let i=e.target.dataset.i,k=e.target.dataset.k;if(i!==undefined)cards[+i][k]=e.target.type==='checkbox'?e.target.checked:e.target.value});
+$('editor').addEventListener('click',e=>{let i=e.target.dataset.del;if(i!==undefined){cards.splice(+i,1);remaining=cards.map((_,i)=>i);editor()}});
+let snapshot=null, password='', busy=false, ready=false;
+const endpoint='/.netlify/functions/cards';
+async function request(method='GET', body){const r=await fetch(endpoint,{method,cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json','Authorization':'Bearer '+password},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error(r.status===401?'管理员密码错误':'云端请求失败：'+r.status);return r.json();}
+async function refresh(){const data=await request();cards=data.cards===null?defaults.map(c=>({...c})):data.cards;remaining=cards.map((_,i)=>i);ready=true;editor();renderStats();$('one').disabled=false;}
+async function saveCards(){if(busy)return false;busy=true;for(const id of ['save','saveBack','backPlay'])$(id).disabled=true;try{const clean=cards.filter(c=>c.name.trim());await request('PUT',{cards:clean});cards=clean;snapshot=JSON.stringify(cards);remaining=cards.map((_,i)=>i);editor();$('saveMsg').textContent='✓ 已保存至云端';return true;}catch(e){$('saveMsg').textContent=e.message;return false;}finally{busy=false;for(const id of ['save','saveBack','backPlay'])$(id).disabled=false;}}
+function showPlay(){password='';$('editPage').hidden=true;$('playPage').hidden=false;window.scrollTo(0,0);renderStats();}
+$('openEditor').onclick=async()=>{if(busy||!ready)return;const pw=prompt('请输入管理员密码');if(!pw)return;busy=true;password=pw;try{await request('POST',{});await refresh();snapshot=JSON.stringify(cards);$('playPage').hidden=true;$('editPage').hidden=false;editor();$('saveMsg').textContent='';window.scrollTo(0,0);}catch(e){password='';alert(e.message);}finally{busy=false;}};
+$('backPlay').onclick=()=>{if(JSON.stringify(cards)!==snapshot&&!confirm('有未保存的修改，确定放弃并返回？'))return;if(snapshot!==null)cards=JSON.parse(snapshot);remaining=cards.map((_,i)=>i);editor();showPlay();};
+$('save').onclick=saveCards;
+$('saveBack').onclick=async()=>{if(await saveCards())showPlay();};
+$('importLocal').onclick=()=>{if(!localStorage.getItem('gachaCards')){alert('此设备没有旧卡池');return;}if(confirm('导入旧卡池并替换当前编辑内容？保存后才会同步。')){cards=loadCards();editor();}};
+$('add').onclick=()=>{cards.push({name:'新卡片',desc:'在这里写下卡片描述。',rarity:'1'});editor();$('saveMsg').textContent='编辑完成后请保存'};
+$('restore').onclick=()=>{if(confirm('恢复示例卡池？保存后生效。')){cards=defaults.map(c=>({...c}));editor();$('saveMsg').textContent='请保存修改';}};
+function log(){
+  $('history').innerHTML=history.length?history.slice(0,30).map(c=>`<div class="historyrow"><span>${esc(c.name)}</span><span class="muted history-tier-${esc(c.rarity)}">${esc(c.rarityLabel||rarityNames[c.rarity]||'一档')}</span></div>`).join(''):'还没有抽卡记录。';
+}
+function renderStats(){
+ $('total').textContent=total;$('tier3Total').textContent=tier3Total;
+ $('mode').textContent=`已开放至${rarityNames[String(unlockedTier())]}`;
+ $('notice').textContent=probabilityText()+'。'+(total<10?'第11抽开放三档。':tier3Total<5?'累计抽中三档5次开放四档。':'四档已开放！');
+}
+function draw(){
+ const w=weights();
+ let eligible=cards.map((c,i)=>({c,i})).filter(x=>pending?x.c.rarity==='H':Object.hasOwn(w,x.c.rarity));
+ if(!eligible.length){$('notice').textContent=pending?'请先添加隐藏档卡片，必出机会仍保留。':'当前阶段没有可抽卡片，请检查卡池。';return;}
+ let candidates=eligible;
+ if($('unique').checked){candidates=eligible.filter(x=>remaining.includes(x.i));if(!candidates.length){remaining=cards.map((_,i)=>i);candidates=eligible;}}
+ let tier='H';
+ if(!pending){const available=Object.keys(w).filter(t=>candidates.some(x=>x.c.rarity===t));let r=Math.random()*available.reduce((a,t)=>a+w[t],0);tier=available[available.length-1];for(const t of available){r-=w[t];if(r<0){tier=t;break}}}
+ const pool=candidates.filter(x=>x.c.rarity===tier);const selected=pool[Math.floor(Math.random()*pool.length)];
+ if($('unique').checked)remaining=remaining.filter(i=>i!==selected.i);
+ const result={...selected.c,rarityLabel:rarityNames[tier]};
+ total++;if(tier==='3')tier3Total++;pending=tier!=='H'&&!!result.trigger;
+ history.unshift(result);saveProgress();
+ $('results').innerHTML=`<article class="gacha tier-${tier}" style="grid-column:1/-1"><div class="rarity">${esc(result.rarityLabel)}</div><div class="symbol">${tier==='H'?'✦':'✧'}</div><b>${esc(result.name)}</b><small>${esc(result.desc)}</small></article>`;
+ log();renderStats();
+}
+$('one').onclick=draw;
+$('unique').onchange=()=>{remaining=cards.map((_,i)=>i);$('notice').textContent='抽取模式已切换；'+probabilityText()};
+$('reset').onclick=()=>{
+  total=0;tier3Total=0;pending=false;history=[];remaining=cards.map((_,i)=>i);saveProgress();
+  $('results').innerHTML='<div class="gacha" style="grid-column:1/-1"><div class="symbol">✦</div><b>准备好了吗？</b><small>点击下方按钮开启抽卡</small></div>';
+  log();renderStats();$('notice').textContent='抽卡次数和档位解锁进度已重置。';
+};
+$('clear').onclick=()=>{history=[];saveProgress();log()};
+log();renderStats();$('one').disabled=true;$('notice').textContent='正在读取云端卡池…';refresh().catch(e=>{$('notice').textContent=e.message+'，请刷新重试。';});
+})();
+</script></body></html>
