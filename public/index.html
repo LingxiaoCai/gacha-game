@@ -60,11 +60,11 @@ $('editor').addEventListener('change',e=>{let i=e.target.dataset.i,k=e.target.da
 $('editor').addEventListener('click',e=>{let i=e.target.dataset.del;if(i!==undefined){cards.splice(+i,1);remaining=cards.map((_,i)=>i);editor()}});
 let snapshot=null, password='', busy=false, ready=false;
 const endpoint='/.netlify/functions/cards';
-async function request(method='GET', body){const r=await fetch(endpoint,{method,cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json','Authorization':'Bearer '+password},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error(r.status===401?'管理员密码错误':'云端请求失败：'+r.status);return r.json();}
+async function request(method='GET', body){const r=await fetch(endpoint,{method,cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json','Accept':'application/json'},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error(r.status===401?'管理员密码错误':'云端请求失败：'+r.status);return r.json();}
 async function refresh(){const data=await request();cards=data.cards===null?defaults.map(c=>({...c})):data.cards;remaining=cards.map((_,i)=>i);ready=true;editor();renderStats();$('one').disabled=false;}
 async function saveCards(){if(busy)return false;busy=true;for(const id of ['save','saveBack','backPlay'])$(id).disabled=true;try{const clean=cards.filter(c=>c.name.trim());await request('PUT',{cards:clean});cards=clean;snapshot=JSON.stringify(cards);remaining=cards.map((_,i)=>i);editor();$('saveMsg').textContent='✓ 已保存至云端';return true;}catch(e){$('saveMsg').textContent=e.message;return false;}finally{busy=false;for(const id of ['save','saveBack','backPlay'])$(id).disabled=false;}}
 function showPlay(){password='';$('editPage').hidden=true;$('playPage').hidden=false;window.scrollTo(0,0);renderStats();}
-$('openEditor').onclick=async()=>{if(busy||!ready)return;const pw=prompt('请输入管理员密码');if(!pw)return;busy=true;password=pw;try{await request('POST',{});await refresh();snapshot=JSON.stringify(cards);$('playPage').hidden=true;$('editPage').hidden=false;editor();$('saveMsg').textContent='';window.scrollTo(0,0);}catch(e){password='';alert(e.message);}finally{busy=false;}};
+$('openEditor').onclick=async()=>{if(busy||!ready)return;busy=true;try{await request('POST',{});await refresh();snapshot=JSON.stringify(cards);$('playPage').hidden=true;$('editPage').hidden=false;editor();$('saveMsg').textContent='';window.scrollTo(0,0);}catch(e){password='';alert(e.message);}finally{busy=false;}};
 $('backPlay').onclick=()=>{if(JSON.stringify(cards)!==snapshot&&!confirm('有未保存的修改，确定放弃并返回？'))return;if(snapshot!==null)cards=JSON.parse(snapshot);remaining=cards.map((_,i)=>i);editor();showPlay();};
 $('save').onclick=saveCards;
 $('saveBack').onclick=async()=>{if(await saveCards())showPlay();};
