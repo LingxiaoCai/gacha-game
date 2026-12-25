@@ -18,8 +18,8 @@ label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .tier-H{background:linear-gradient(145deg,#513873,#171426);border:2px solid #f5d58b;box-shadow:0 0 24px #d9ad5366}.tier-3{background:linear-gradient(145deg,#245da5,#172b50);border-color:#60a5fa;box-shadow:0 0 20px #3b82f644}.tier-3 .rarity,.tier-3 .symbol,.history-tier-3{color:#93c5fd}.tier-4{background:linear-gradient(145deg,#7041a6,#32204f);border-color:#c084fc;box-shadow:0 0 20px #a855f744}.tier-4 .rarity,.tier-4 .symbol,.history-tier-4{color:#d8b4fe}[hidden]{display:none!important}.navline{display:flex;justify-content:flex-end;margin-bottom:10px}.navline button{font-size:13px}.edit-title{margin-bottom:12px}.edit-actions{display:flex;gap:8px;flex-wrap:wrap}</style>
 </head>
 <body><main><div id="playPage"><div class="navline"><button class="secondary smallbtn" id="openEditor">⚙ 卡池设置</button></div>
-<header class="hero"><div class="sub" style="letter-spacing:3px">YOUR OWN GACHA WORLD</div><h1>✦ 梦幻抽卡屋 ✦</h1><div class="sub">把喜欢的文字放进卡池，抽出属于你的惊喜</div><div class="stats"><span class="chip">卡池 <b id="poolCount">5</b> 张</span><span class="chip">累计抽卡 <b id="total">0</b> 次</span><span class="chip">三档累计 <b id="tier3Total">0</b> 次</span></div></header>
-<section class="panel"><div class="head"><h2>🎴 抽卡区域</h2><span class="muted" id="mode">随机抽取</span></div><div class="cards" id="results"><div class="gacha" style="grid-column:1/-1"><div class="symbol">✦</div><b>准备好了吗？</b><small>点击下方按钮开启抽卡</small></div></div><div class="actions"><button class="primary" id="one">✨ 抽卡</button></div><div class="head" style="margin:14px 0 0"><label><input type="checkbox" id="unique">不重复抽取</label><button class="secondary smallbtn" id="reset">重置抽卡次数</button></div><p class="muted" id="notice" style="text-align:center;margin:12px 0 0">初始开放一档、二档；第11抽开放三档，累计抽中三档5次开放四档。</p></section>
+<header class="hero"><div class="sub" style="letter-spacing:3px">YOUR OWN GACHA WORLD</div><h1>✦ 梦幻抽卡屋 ✦</h1><div class="sub">把喜欢的文字放进卡池，抽出属于你的惊喜</div><div class="stats"><span class="chip">卡池 <b id="poolCount">5</b> 张</span><span class="chip">累计抽卡 <b id="total">0</b> 次</span></div></header>
+<section class="panel"><div class="head"><h2>🎴 抽卡区域</h2></div><div class="cards" id="results"><div class="gacha" style="grid-column:1/-1"><div class="symbol">✦</div><b>准备好了吗？</b><small>点击下方按钮开启抽卡</small></div></div><div class="actions"><button class="primary" id="one">✨ 抽卡</button></div><div class="head" style="margin:14px 0 0"><label><input type="checkbox" id="unique">不重复抽取</label><button class="secondary smallbtn" id="reset">重置抽卡次数</button></div><p class="muted" id="notice" style="text-align:center;margin:12px 0 0"></p></section>
 <section class="panel"><div class="head"><h2>📜 抽卡记录</h2><button class="secondary smallbtn" id="clear">清空记录</button></div><div id="history" class="muted">还没有抽卡记录。</div></section>
 <footer class="muted" style="text-align:center;padding:20px 0">共享卡池保存在云端；抽卡进度保存在当前设备。</footer>
 </div><div id="editPage" hidden><div class="head edit-title"><h1>卡池设置</h1><button class="secondary smallbtn" id="backPlay">返回抽卡</button></div><section class="panel"><div class="head"><h2>🛠 自定义卡池</h2><button class="secondary smallbtn" id="restore">恢复示例</button></div><p class="muted">编辑名称、描述和所属档位；可选择一至四档或隐藏档，并指定触发隐藏卡的普通卡片。</p><button class="secondary" id="importLocal">导入此设备旧卡池</button><div id="editor"></div><div class="actions"><button class="secondary" id="add">＋ 添加卡片</button><button class="primary" id="save">保存卡池设置</button></div><p class="muted" id="saveMsg" style="text-align:center"></p></section>
@@ -49,8 +49,6 @@ function loadCards(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'" :'&#39;'}[c]))}
 function weights(){return total<5?{'1':50,'2':50}:total<10?{'1':20,'2':80}:tier3Total<5?{'1':10,'2':40,'3':50}:{'2':15,'3':35,'4':50};}
-function unlockedTier(){return total<10?2:tier3Total<5?3:4;}
-function probabilityText(){return pending?'下一抽：隐藏档 100%':'当前基础概率：'+Object.entries(weights()).map(([t,w])=>rarityNames[t]+' '+w+'%').join(' · ');}
 function editor(){
   $('editor').innerHTML=cards.map((c,i)=>`<div class="editor-item"><div class="head" style="margin:0"><b>卡片 ${i+1}</b><button class="secondary smallbtn" data-del="${i}">删除</button></div><input data-i="${i}" data-k="name" aria-label="卡片名称" placeholder="卡片名称" value="${esc(c.name)}"><textarea rows="2" data-i="${i}" data-k="desc" aria-label="卡片描述" placeholder="卡片描述">${esc(c.desc)}</textarea><div class="fieldrow"><label for="rarity-${i}">所属档位</label><select id="rarity-${i}" data-i="${i}" data-k="rarity" aria-label="所属档位"><option value="1" ${String(c.rarity)==='1'?'selected':''}>一档</option><option value="2" ${String(c.rarity)==='2'?'selected':''}>二档</option><option value="3" ${String(c.rarity)==='3'?'selected':''}>三档</option><option value="4" ${String(c.rarity)==='4'?'selected':''}>四档</option><option value="H" ${c.rarity==='H'?'selected':''}>隐藏档</option></select></div><label><input type="checkbox" data-i="${i}" data-k="trigger" ${c.trigger?'checked':''}>触发隐藏卡（普通档位有效）</label></div>`).join('');
   $('poolCount').textContent=cards.length;
@@ -72,17 +70,16 @@ $('importLocal').onclick=()=>{if(!localStorage.getItem('gachaCards')){alert('此
 $('add').onclick=()=>{cards.push({name:'新卡片',desc:'在这里写下卡片描述。',rarity:'1'});editor();$('saveMsg').textContent='编辑完成后请保存'};
 $('restore').onclick=()=>{if(confirm('恢复示例卡池？保存后生效。')){cards=defaults.map(c=>({...c}));editor();$('saveMsg').textContent='请保存修改';}};
 function log(){
-  $('history').innerHTML=history.length?history.slice(0,30).map(c=>`<div class="historyrow"><span>${esc(c.name)}</span><span class="muted history-tier-${esc(c.rarity)}">${esc(c.rarityLabel||rarityNames[c.rarity]||'一档')}</span></div>`).join(''):'还没有抽卡记录。';
+  $('history').innerHTML=history.length?history.slice(0,30).map(c=>`<div class="historyrow"><span class="history-tier-${esc(c.rarity)}">${esc(c.name)}</span></div>`).join(''):'还没有抽卡记录。';
 }
 function renderStats(){
- $('total').textContent=total;$('tier3Total').textContent=tier3Total;
- $('mode').textContent=`已开放至${rarityNames[String(unlockedTier())]}`;
- $('notice').textContent=probabilityText()+'。'+(total<10?'第11抽开放三档。':tier3Total<5?'累计抽中三档5次开放四档。':'四档已开放！');
+ $('total').textContent=total;
+ $('notice').textContent='';
 }
 function draw(){
  const w=weights();
  let eligible=cards.map((c,i)=>({c,i})).filter(x=>pending?x.c.rarity==='H':Object.hasOwn(w,x.c.rarity));
- if(!eligible.length){$('notice').textContent=pending?'请先添加隐藏档卡片，必出机会仍保留。':'当前阶段没有可抽卡片，请检查卡池。';return;}
+ if(!eligible.length){$('notice').textContent='暂无可抽取卡片，请检查卡池设置。';return;}
  let candidates=eligible;
  if($('unique').checked){candidates=eligible.filter(x=>remaining.includes(x.i));if(!candidates.length){remaining=cards.map((_,i)=>i);candidates=eligible;}}
  let tier='H';
@@ -92,15 +89,15 @@ function draw(){
  const result={...selected.c,rarityLabel:rarityNames[tier]};
  total++;if(tier==='3')tier3Total++;pending=tier!=='H'&&!!result.trigger;
  history.unshift(result);saveProgress();
- $('results').innerHTML=`<article class="gacha tier-${tier}" style="grid-column:1/-1"><div class="rarity">${esc(result.rarityLabel)}</div><div class="symbol">${tier==='H'?'✦':'✧'}</div><b>${esc(result.name)}</b><small>${esc(result.desc)}</small></article>`;
+ $('results').innerHTML=`<article class="gacha tier-${tier}" style="grid-column:1/-1"><div class="symbol">${tier==='H'?'✦':'✧'}</div><b>${esc(result.name)}</b><small>${esc(result.desc)}</small></article>`;
  log();renderStats();
 }
 $('one').onclick=draw;
-$('unique').onchange=()=>{remaining=cards.map((_,i)=>i);$('notice').textContent='抽取模式已切换；'+probabilityText()};
+$('unique').onchange=()=>{remaining=cards.map((_,i)=>i);$('notice').textContent='抽取模式已切换。'};
 $('reset').onclick=()=>{
   total=0;tier3Total=0;pending=false;history=[];remaining=cards.map((_,i)=>i);saveProgress();
   $('results').innerHTML='<div class="gacha" style="grid-column:1/-1"><div class="symbol">✦</div><b>准备好了吗？</b><small>点击下方按钮开启抽卡</small></div>';
-  log();renderStats();$('notice').textContent='抽卡次数和档位解锁进度已重置。';
+  log();renderStats();$('notice').textContent='抽卡进度已重置。';
 };
 $('clear').onclick=()=>{history=[];saveProgress();log()};
 log();renderStats();$('one').disabled=true;$('notice').textContent='正在读取云端卡池…';refresh().catch(e=>{$('notice').textContent=e.message+'，请刷新重试。';});
